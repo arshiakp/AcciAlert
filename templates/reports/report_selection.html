@@ -1,0 +1,56 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="selection-container" style="
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    min-height: 80vh; 
+    gap: 2rem; 
+    padding: 2rem;
+    flex-wrap: wrap;
+">
+    <!-- Traffic Option -->
+    <a href="{% url 'report_traffic' %}" class="selection-card" style="
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        padding: 3rem;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        text-align: center;
+        text-decoration: none;
+        color: white;
+        transition: transform 0.3s, background 0.3s;
+        width: 300px;
+        cursor: pointer;
+    " onmouseover="this.style.transform='scale(1.05)'; this.style.background='rgba(255,255,255,0.1)'"
+        onmouseout="this.style.transform='scale(1)'; this.style.background='rgba(255,255,255,0.05)'">
+
+        <i class="fa-solid fa-car-burst" style="font-size: 4rem; color: #ef4444; margin-bottom: 1.5rem;"></i>
+        <h2 style="font-size: 1.5rem; margin-bottom: 0.5rem;">Report Accident</h2>
+        <p style="color: #9ca3af; font-size: 0.9rem;">Vehicle collisions, crashes, or pedestrian incidents.</p>
+    </a>
+
+    <!-- Emergency Option -->
+    <a href="{% url 'report_emergency' %}" class="selection-card" style="
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        padding: 3rem;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        text-align: center;
+        text-decoration: none;
+        color: white;
+        transition: transform 0.3s, background 0.3s;
+        width: 300px;
+        cursor: pointer;
+    " onmouseover="this.style.transform='scale(1.05)'; this.style.background='rgba(255,255,255,0.1)'"
+        onmouseout="this.style.transform='scale(1)'; this.style.background='rgba(255,255,255,0.05)'">
+
+        <i class="fa-solid fa-cloud-bolt" style="font-size: 4rem; color: #f59e0b; margin-bottom: 1.5rem;"></i>
+        <h2 style="font-size: 1.5rem; margin-bottom: 0.5rem;">Emergency Report</h2>
+        <p style="color: #9ca3af; font-size: 0.9rem;">Landslides, floods, blocked roads, or other hazards.</p>
+    </a>
+</div>
+{% endblock %}

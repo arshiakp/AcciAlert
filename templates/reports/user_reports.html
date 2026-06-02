@@ -1,0 +1,106 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 1000px; margin: 2rem auto;">
+    <h2 style="margin-bottom: 2rem; color: var(--primary-color); display: flex; align-items: center; gap: 10px;">
+        <i class="fa-solid fa-clock-rotate-left"></i> My Reports History
+    </h2>
+
+    {% if reports %}
+    <div class="glass-card" style="
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    ">
+        <div class="table-responsive" style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; color: white;">
+                <thead>
+                    <tr style="background: rgba(0,0,0,0.2); border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <th style="padding: 1rem; text-align: left;">Type</th>
+                        <th style="padding: 1rem; text-align: left;">Location</th>
+                        <th style="padding: 1rem; text-align: left;">Date</th>
+                        <th style="padding: 1rem; text-align: left;">Status</th>
+                        <th style="padding: 1rem; text-align: left;">Media</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for report in reports %}
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); transition: background 0.3s;"
+                        onmouseover="this.style.background='rgba(255,255,255,0.05)'"
+                        onmouseout="this.style.background='transparent'">
+                        <td style="padding: 1rem;">
+                            <div style="font-weight: bold; color: var(--primary-color);">{{ report.emergency_type }}
+                            </div>
+                            <div style="font-size: 0.85rem; color: #9ca3af;">{{ report.accident_type }}</div>
+                        </td>
+                        <td style="padding: 1rem;">
+                            {{ report.area }}
+                        </td>
+                        <td style="padding: 1rem; color: #9ca3af;">
+                            {{ report.created_at|date:"M d, Y" }}
+                        </td>
+                        <td style="padding: 1rem;">
+                            <span style="
+                                padding: 4px 12px; 
+                                border-radius: 20px; 
+                                font-size: 0.85rem;
+                                font-weight: 500;
+                                {% if report.status == 'Reported' %}background: #3b82f6; color: white;{% elif report.status == 'Resolved' %}background: #10b981; color: white;{% else %}background: #f59e0b; color: black;{% endif %}
+                            ">
+                                {{ report.status }}
+                            </span>
+
+                            {% if report.responses.exists %}
+                            <div style="margin-top: 10px; font-size: 0.8rem; color: #ddd;">
+                                {% for resp in report.responses.all %}
+                                {% if resp.status == 'Accepted' %}
+                                <div style="margin-top: 5px;">
+                                    <i class="fa-solid fa-check-circle" style="color: #10b981;"></i>
+                                    Accepted by {{
+                                    resp.responder.profile.organization_name|default:resp.responder.username }}
+                                    <span style="color: #aaa;">({{ resp.responder_role }})</span>
+                                </div>
+                                {% endif %}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1rem;">
+                            {% if report.photo %}
+                            <a href="{{ report.photo.url }}" target="_blank"
+                                style="color: var(--primary-color); margin-right: 10px;"><i
+                                    class="fa-solid fa-image"></i></a>
+                            {% endif %}
+                            {% if report.video %}
+                            <a href="{{ report.video.url }}" target="_blank" style="color: var(--primary-color);"><i
+                                    class="fa-solid fa-video"></i></a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-state"
+        style="text-align: center; padding: 4rem; color: #6b7280; background: rgba(255,255,255,0.05); border-radius: 16px;">
+        <i class="fa-solid fa-clipboard-list" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+        <p style="font-size: 1.2rem;">You haven't reported any incidents yet.</p>
+        <a href="{% url 'report_accident' %}" class="btn" style="
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 10px 20px;
+            background: var(--primary-color);
+            color: black;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+        ">Report an Incident</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

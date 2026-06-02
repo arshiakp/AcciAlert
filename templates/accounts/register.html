@@ -1,0 +1,187 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | AcciAlert</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}?v=4">
+</head>
+
+<body>
+
+    <div class="auth-container">
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="message {{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <h2><i class="fa-solid fa-shield-halved"></i> Create Account</h2>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="input-group">
+                <input type="text" name="username" placeholder="Username" required>
+            </div>
+
+            <div class="input-group">
+                <input type="email" name="email" placeholder="Email" required>
+            </div>
+
+            <div class="input-group">
+                <input type="password" name="password" id="reg-password" placeholder="Password" required>
+                <span class="toggle-password" onclick="togglePassword('reg-password', this)">
+                    <i class="fa-solid fa-eye"></i>
+                </span>
+            </div>
+
+            <div class="input-group">
+                <input type="password" name="confirm_password" id="reg-confirm-password" placeholder="Confirm Password"
+                    required>
+                <span class="toggle-password" onclick="togglePassword('reg-confirm-password', this)">
+                    <i class="fa-solid fa-eye"></i>
+                </span>
+            </div>
+
+            <div style="margin: 15px 0 10px;">
+                <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin-bottom: 15px;">
+                <h3 style="text-align: left; color: #ffc107; font-size: 1rem;">Role & Details</h3>
+            </div>
+
+            <div class="input-group">
+                <select name="role" id="role-select" onchange="toggleFields()" required>
+                    <option value="general_user" {% if pre_role=="general_user" %}selected{% endif %}>General User
+                    </option>
+                    <option value="ambulance_driver" {% if pre_role=="responder" %}selected{% endif %}>Ambulance Driver
+                    </option>
+                    <option value="emergency_volunteer">Emergency Volunteer</option>
+                    <option value="hospital_admin">Hospital Admin</option>
+                    <option value="fire_force_admin">Fire Force Admin</option>
+                    <option value="police_admin">Police Admin</option>
+                    <option value="traffic_police">Traffic Police</option>
+                </select>
+            </div>
+
+            <!-- Dynamic Fields -->
+            <div class="input-group" id="group-org" style="display: none;">
+                <input type="text" name="organization_name" id="field-org" placeholder="Organization / Station Name">
+            </div>
+
+            <div class="input-group" id="group-vehicle" style="display: none;">
+                <input type="text" name="vehicle_number" id="field-vehicle" placeholder="Vehicle Number">
+            </div>
+
+            <div class="input-group" id="group-badge" style="display: none;">
+                <input type="text" name="badge_number" id="field-badge" placeholder="Badge Number">
+            </div>
+
+            <div class="input-group">
+                <input type="text" name="address" id="field-address" placeholder="Address">
+            </div>
+
+            <div class="input-group">
+                <input type="text" name="phone" id="field-phone" placeholder="Phone Number" required>
+            </div>
+
+            <div class="input-group">
+                <input type="text" name="aadhar_number" id="field-aadhar" placeholder="12-digit Aadhaar Number" required
+                    maxlength="12" pattern="\d{12}" title="Please enter exactly 12 digits">
+            </div>
+
+            <div id="field-id-proof"
+                style="display: none; margin-bottom: 15px; text-align: left; background: rgba(0,0,0,0.2); padding: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.05);">
+                <label style="color: #ccc; display: block; margin-bottom: 8px; font-size: 0.85rem;">Upload ID
+                    Proof:</label>
+                <input type="file" name="id_proof" style="width: 100%; font-size: 0.8rem; color: #888;">
+            </div>
+
+            <div id="field-profile-image"
+                style="margin-bottom: 15px; text-align: left; background: rgba(0,0,0,0.2); padding: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.05);">
+                <label id="label-profile-image"
+                    style="color: #ccc; display: block; margin-bottom: 8px; font-size: 0.85rem;">Upload Profile
+                    Photo:</label>
+                <input type="file" name="profile_image" style="width: 100%; font-size: 0.8rem; color: #888;">
+            </div>
+
+            <div id="field-org-image"
+                style="display: none; margin-bottom: 15px; text-align: left; background: rgba(0,0,0,0.2); padding: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.05);">
+                <label id="label-org-image"
+                    style="color: #ccc; display: block; margin-bottom: 8px; font-size: 0.85rem;">Upload Hospital
+                    Image:</label>
+                <input type="file" name="organization_image" style="width: 100%; font-size: 0.8rem; color: #888;">
+            </div>
+
+            <button type="submit">SIGN UP</button>
+        </form>
+
+        <p>Already have an account? <a href="{% url 'login' %}">Login</a></p>
+    </div>
+
+    <script>
+        function togglePassword(inputId, iconSpan) {
+            const input = document.getElementById(inputId);
+            const icon = iconSpan.querySelector('i');
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                input.type = "password";
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        function toggleFields() {
+            const role = document.getElementById('role-select').value;
+            const org = document.getElementById('group-org');
+            const veh = document.getElementById('group-vehicle');
+            const bad = document.getElementById('group-badge');
+            const prf = document.getElementById('field-id-proof');
+            const orgImg = document.getElementById('field-org-image');
+            const orgLabel = document.getElementById('label-org-image');
+
+            // Reset
+            [org, veh, bad, prf, orgImg].forEach(el => {
+                if (el) el.style.display = 'none';
+            });
+
+            if (['hospital_admin', 'police_admin', 'fire_force_admin', 'traffic_police'].includes(role)) {
+                if (org) org.style.display = 'block';
+                if (prf) prf.style.display = 'block';
+                if (orgImg) orgImg.style.display = 'block';
+            }
+            if (['police_admin', 'traffic_police'].includes(role)) {
+                if (bad) bad.style.display = 'block';
+                if (orgLabel) orgLabel.innerText = "Upload Police Station Image:";
+            } else if (role === 'hospital_admin') {
+                if (orgLabel) orgLabel.innerText = "Upload Hospital Image:";
+            } else if (role === 'fire_force_admin') {
+                if (orgLabel) orgLabel.innerText = "Upload Fire Station Image:";
+            }
+
+            if (role === 'ambulance_driver') {
+                if (veh) veh.style.display = 'block';
+                if (prf) prf.style.display = 'block';
+            }
+            if (role === 'emergency_volunteer') {
+                if (prf) prf.style.display = 'block';
+            }
+        }
+
+        window.addEventListener('load', toggleFields);
+    </script>
+</body>
+
+</html>

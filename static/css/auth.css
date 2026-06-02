@@ -1,0 +1,394 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Outfit', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #000000, #1a1a1a);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    color: #fff;
+    padding: 40px 20px;
+    overflow-y: auto;
+}
+
+.auth-container {
+    width: 70%;
+    max-width: 900px;
+    min-width: 400px;
+    padding: 30px 40px;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    box-shadow: 0 0 40px rgba(255, 193, 7, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    text-align: center;
+    margin: 0 auto;
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+.auth-container h2 {
+    margin-bottom: 20px;
+    color: #ffc107;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+/* Custom scrollbar for auth container */
+.auth-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.auth-container::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 10px;
+}
+
+.auth-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 193, 7, 0.5);
+    border-radius: 10px;
+}
+
+.auth-container::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 193, 7, 0.7);
+}
+
+.input-group {
+    position: relative;
+    margin-bottom: 15px;
+    text-align: left;
+}
+
+.input-group input,
+.input-group select {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    outline: none;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+    font-size: 15px;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(5px);
+    color-scheme: dark;
+}
+
+.input-group input:focus,
+.input-group select:focus {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: #ffc107;
+    box-shadow: 0 0 15px rgba(255, 193, 7, 0.2);
+}
+
+.toggle-password {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    /* Adjusted for label presence, might need tweaking if label is added */
+    /* top: 38px;  If label is present (~20px height), input top starts lower. */
+    /* Safer to use top relative to input, but input-group contains both. */
+    /* Will fix in specific label section or inline override */
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #ffc107;
+    opacity: 0.7;
+    z-index: 10;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Fix toggle password position when label is present */
+.input-group:has(label) .toggle-password {
+    top: 43px;
+    /* Approximate center of input field below label */
+}
+
+.toggle-password:hover {
+    opacity: 1;
+}
+
+.auth-container button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    background: #ffc107;
+    color: #000;
+    font-weight: bold;
+    font-size: 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.3s;
+    margin-top: 5px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.auth-container button:hover {
+    background: #ffdb4d;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 193, 7, 0.3);
+}
+
+.auth-container p {
+    margin-top: 15px;
+    font-size: 14px;
+    color: #aaa;
+}
+
+.auth-container a {
+    color: #ffc107;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.auth-container a:hover {
+    text-decoration: underline;
+}
+
+/* Custom dropdown arrow */
+.input-group select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23ffc107' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 15px center;
+    background-size: 18px;
+}
+
+.input-group select option {
+    background-color: #0c0c0c;
+    color: #fff;
+    padding: 10px;
+}
+
+.error-list {
+    color: #ff4d4d;
+    margin-bottom: 15px;
+    font-size: 13px;
+    list-style: none;
+    padding: 0;
+}
+
+.messages {
+    margin-bottom: 20px;
+    width: 100%;
+}
+
+.message {
+    padding: 10px 15px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+    text-align: left;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.message.error {
+    background: rgba(255, 77, 77, 0.2);
+    color: #ff4d4d;
+    border-color: rgba(255, 77, 77, 0.3);
+}
+
+.message.success {
+    background: rgba(46, 204, 113, 0.2);
+    color: #2ecc71;
+    border-color: rgba(46, 204, 113, 0.3);
+}
+
+.message.info {
+    background: rgba(52, 152, 219, 0.2);
+    color: #3498db;
+    border-color: rgba(52, 152, 219, 0.3);
+}
+
+/* Dual Layout Styles */
+.dual-container {
+    display: flex;
+    flex-wrap: wrap;
+    width: 85%;
+    max-width: 1100px;
+    background: rgba(255, 255, 255, 0.08);
+    /* Dark glass */
+    backdrop-filter: blur(20px);
+    border-radius: 30px;
+    box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+    min-height: 600px;
+    margin: 0 auto;
+}
+
+.dual-left {
+    width: 35%;
+    background: linear-gradient(135deg, #FFC107 0%, #F57F17 100%);
+    /* Vibrant Amber Gradient */
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    /* Centered vertically */
+    color: #000;
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Styles for inputs inside the yellow left panel */
+.dual-left .input-group input {
+    background: rgba(255, 255, 255, 0.9);
+    color: #333;
+    border-color: rgba(0, 0, 0, 0.1);
+    color-scheme: light;
+}
+
+.dual-left .input-group input:focus {
+    background: #fff;
+    border-color: #000;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+.dual-left .input-group input::placeholder {
+    color: #666;
+}
+
+.dual-left .toggle-password {
+    color: #444;
+    /* Darker eye icon */
+}
+
+.dual-left h3 {
+    text-align: left;
+    color: #2c2c2c;
+    margin-bottom: 20px;
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+.dual-right {
+    width: 65%;
+    padding: 40px 50px;
+    background: rgba(0, 0, 0, 0.2);
+    /* Slightly darker inner bg */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    /* Start from top */
+    overflow-y: auto;
+    max-height: 90vh;
+    /* Scroll within right panel if needed */
+}
+
+/* Custom scrollbar for dual right */
+.dual-right::-webkit-scrollbar {
+    width: 6px;
+}
+
+.dual-right::-webkit-scrollbar-thumb {
+    background: rgba(255, 193, 7, 0.3);
+    border-radius: 10px;
+}
+
+.dual-right h3.form-title {
+    text-align: center;
+    color: #FFC107;
+    margin-bottom: 30px;
+    font-size: 1.8rem;
+    font-weight: 600;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.form-grid .input-group {
+    margin-bottom: 0;
+}
+
+.form-grid .full-width {
+    grid-column: span 2;
+}
+
+.dual-right button[type="submit"] {
+    grid-column: span 2;
+    margin-top: 15px;
+    width: 100%;
+    padding: 15px;
+    border: none;
+    background: linear-gradient(90deg, #FFC107, #FFCA28);
+    color: #000;
+    font-weight: 800;
+    font-size: 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.3s;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.dual-right button[type="submit"]:hover {
+    background: linear-gradient(90deg, #FFCA28, #FFC107);
+    color: #000;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(255, 193, 7, 0.4);
+}
+
+@media (max-width: 900px) {
+    .dual-container {
+        flex-direction: column;
+        width: 95%;
+        border-radius: 15px;
+        min-height: auto;
+    }
+
+    .dual-left,
+    .dual-right {
+        width: 100%;
+        padding: 30px;
+    }
+
+    .dual-left {
+        min-height: auto;
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .form-grid .full-width {
+        grid-column: span 1;
+    }
+
+    .dual-right button[type="submit"] {
+        grid-column: span 1;
+    }
+}
+
+/* Labels for Input Groups */
+.input-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: left;
+    margin-left: 4px;
+}
+
+/* Yellow Left Panel - Dark Labels */
+.dual-left .input-group label {
+    color: #333;
+}
+
+/* Dark Right Panel - Light Labels */
+.dual-right .input-group label {
+    color: #ccc;
+}

@@ -1,0 +1,81 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container" style="padding-bottom: 50px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px;">
+        <h2 style="font-size: 2rem; color: #fff; font-weight: 700;">
+            <i class="fa-solid fa-users-gear" style="color: var(--primary-color); margin-right: 15px;"></i>
+            User Management
+        </h2>
+        <a href="{% url 'dashboard' %}" class="nav-btn login">
+            <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="glass-card"
+        style="background: rgba(255,193,7,0.02); border-radius: 25px; border: 1px solid rgba(255,255,255,0.05); overflow: hidden;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left; color: #fff;">
+            <thead>
+                <tr style="background: rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <th style="padding: 20px;">User</th>
+                    <th style="padding: 20px;">Role</th>
+                    <th style="padding: 20px;">Aadhaar Number</th>
+                    <th style="padding: 20px;">Joined</th>
+                    <th style="padding: 20px; text-align: center;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.03); transition: 0.3s;"
+                    onmouseover="this.style.background='rgba(255,255,255,0.02)'"
+                    onmouseout="this.style.background='transparent'">
+                    <td style="padding: 20px;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            {% if u.profile.profile_image %}
+                            <img src="{{ u.profile.profile_image.url }}"
+                                style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary-color);">
+                            {% else %}
+                            <div
+                                style="width: 40px; height: 40px; border-radius: 50%; background: #333; display: flex; align-items: center; justify-content: center; color: #888;">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                            {% endif %}
+                            <div>
+                                <div style="font-weight: 600;">{{ u.username }}</div>
+                                <div style="font-size: 0.8rem; color: #666;">{{ u.email }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="padding: 20px;">
+                        <span
+                            style="background: rgba(255,193,7,0.1); color: var(--primary-color); padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 500;">
+                            {{ u.profile.get_role_display }}
+                        </span>
+                    </td>
+                    <td style="padding: 20px;">
+                        <code style="color: #666;">{{ u.profile.aadhar_number|default:"Not Provided" }}</code>
+                    </td>
+                    <td style="padding: 20px; font-size: 0.9rem; color: #888;">
+                        {{ u.date_joined|date:"M d, Y" }}
+                    </td>
+                    <td style="padding: 20px; text-align: center;">
+                        {% if not u.is_superuser %}
+                        <a href="{% url 'admin_delete_user' u.id %}"
+                            onclick="return confirm('Are you sure you want to delete this user? This action cannot be undone.')"
+                            style="color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); padding: 8px 15px; border-radius: 8px; text-decoration: none; font-size: 0.85rem; transition: 0.3s;"
+                            onmouseover="this.style.background='rgba(239, 68, 68, 0.1)'"
+                            onmouseout="this.style.background='transparent'">
+                            <i class="fa-solid fa-user-xmark"></i> Remove
+                        </a>
+                        {% else %}
+                        <span style="color: #666; font-size: 0.85rem;">System Account</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,277 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container" style="padding-bottom: 50px;">
+
+    <!-- Header & Filter -->
+    <div
+        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 20px;">
+        <h2 style="font-size: 2rem; color: #fff; font-weight: 700;">
+            <i class="fa-solid fa-chart-pie" style="color: var(--primary-color); margin-right: 10px;"></i>
+            Accident Analytics
+        </h2>
+
+        <form method="get"
+            style="display: flex; gap: 10px; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.1);">
+            <input type="text" name="area" placeholder="Filter Area..." value="{{ request.GET.area|default:'' }}"
+                style="background: transparent; border: none; color: #fff; padding: 5px 15px; outline: none;">
+
+            <select name="type"
+                style="background: transparent; border: none; color: #ccc; padding: 5px; outline: none;">
+                <option value="" style="background: #222; color: #fff;">All Types</option>
+                <option value="Minor" style="background: #222; color: #fff;">Minor</option>
+                <option value="Major" style="background: #222; color: #fff;">Major</option>
+                <option value="Fatal" style="background: #222; color: #fff;">Fatal</option>
+            </select>
+
+            <button type="submit"
+                style="background: var(--primary-color); border: none; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; color: #000;">
+                <i class="fa-solid fa-search"></i>
+            </button>
+        </form>
+    </div>
+
+    <!-- KPI Cards -->
+    <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 40px;">
+        <div class="glass-card"
+            style="padding: 25px; border-radius: 20px; background: rgba(255,255,255,0.05); text-align: center; border: 1px solid rgba(255,255,255,0.1);">
+            <h3 style="font-size: 3rem; color: var(--primary-color); margin-bottom: 5px;">{{ total_accidents }}</h3>
+            <p style="color: #aaa; text-transform: uppercase; letter-spacing: 1px; font-size: 0.9rem;">Total Accidents
+            </p>
+        </div>
+        <div class="glass-card"
+            style="padding: 25px; border-radius: 20px; background: rgba(255,255,255,0.05); text-align: center; border: 1px solid rgba(255,255,255,0.1);">
+            <h3 style="font-size: 3rem; color: #ef4444; margin-bottom: 5px;">{{ total_deaths }}</h3>
+            <p style="color: #aaa; text-transform: uppercase; letter-spacing: 1px; font-size: 0.9rem;">Total Casualties
+            </p>
+        </div>
+        <div class="glass-card"
+            style="padding: 25px; border-radius: 20px; background: rgba(255,255,255,0.05); text-align: center; border: 1px solid rgba(255,255,255,0.1);">
+            <h3 style="font-size: 3rem; color: #3b82f6; margin-bottom: 5px;">{{ area_data|length }}</h3>
+            <p style="color: #aaa; text-transform: uppercase; letter-spacing: 1px; font-size: 0.9rem;">Hotspot Areas</p>
+        </div>
+    </div>
+
+    <!-- Map Section -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <div
+        style="background: rgba(20,20,20,0.6); padding: 30px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 40px;">
+        <h3 style="color: #fff; margin-bottom: 20px; font-weight: 500;">
+            <i class="fa-solid fa-map-location-dot" style="color: var(--primary-color);"></i> Accident Hotspots
+        </h3>
+        <div id="accidentMap" style="height: 400px; width: 100%; border-radius: 15px; z-index: 1;"></div>
+    </div>
+
+    <!-- Charts Section -->
+    <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 30px; margin-bottom: 40px;">
+
+        <!-- Severity Chart -->
+        <div
+            style="background: rgba(20,20,20,0.6); padding: 30px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.05);">
+            <h3 style="color: #fff; margin-bottom: 20px; font-weight: 500;">Severity Distribution</h3>
+            <div style="height: 300px; position: relative;">
+                <canvas id="severityChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Area Chart -->
+        <div
+            style="background: rgba(20,20,20,0.6); padding: 30px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.05);">
+            <h3 style="color: #fff; margin-bottom: 20px; font-weight: 500;">Accidents by Area (Top 5)</h3>
+            <div style="height: 300px; position: relative;">
+                <canvas id="areaChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cause Chart (Full Width) -->
+    <div
+        style="background: rgba(20,20,20,0.6); padding: 30px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 40px;">
+        <h3 style="color: #fff; margin-bottom: 20px; font-weight: 500;">Emergency Causes</h3>
+        <div style="height: 300px; position: relative;">
+            <canvas id="causeChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Major Areas List -->
+    <div style="background: rgba(255,255,255,0.03); padding: 30px; border-radius: 24px;">
+        <h3 style="margin-bottom: 20px; color: var(--primary-color);">Major Accident Areas</h3>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; color: #ddd;">
+                <thead>
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <th style="padding: 15px;">Area</th>
+                        <th style="padding: 15px;">Incident Count</th>
+                        <th style="padding: 15px;">Risk Level</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in area_data %}
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        <td style="padding: 15px; font-weight: 500;">{{ item.area }}</td>
+                        <td style="padding: 15px;">{{ item.count }}</td>
+                        <td style="padding: 15px;">
+                            {% if item.count > 5 %}
+                            <span
+                                style="background: rgba(239, 68, 68, 0.2); color: #ef4444; padding: 5px 12px; border-radius: 20px; font-size: 0.8rem;">HIGH</span>
+                            {% else %}
+                            <span
+                                style="background: rgba(245, 158, 11, 0.2); color: #f59e0b; padding: 5px 12px; border-radius: 20px; font-size: 0.8rem;">MODERATE</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" style="padding: 20px; text-align: center; color: #666;">No data available</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // Helper to safely parse JSON
+    const severityData = {{ severity_data| safe }};
+    const areaData = {{ area_data| safe }};
+    const causeData = {{ cause_data| safe }};
+
+    // Map Data
+    const mapReports = [
+        {% for r in map_data %}
+    {
+        location: "{{ r.location|escapejs }}",
+            area: "{{ r.area|escapejs }}",
+                type: "{{ r.emergency_type|escapejs }}",
+                    severity: "{{ r.accident_type|escapejs }}"
+    },
+    {% endfor %}
+    ];
+
+    // Initialize Map (Centered on Thrissur/Kerala)
+    const map = L.map('accidentMap').setView([10.5276, 76.2144], 9);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Plot Markers
+    mapReports.forEach(report => {
+        // Try to parse lat,lng from location string (e.g. "10.5, 76.2")
+        if (report.location && report.location.includes(',')) {
+            const parts = report.location.split(',');
+            if (parts.length === 2) {
+                const lat = parseFloat(parts[0]);
+                const lng = parseFloat(parts[1]);
+                if (!isNaN(lat) && !isNaN(lng)) {
+                    const markerColor = report.severity === 'Fatal' ? 'red' : (report.severity === 'Major' ? 'orange' : 'blue');
+
+                    // Simple marker (Leaflet default is blue, custom icons need more code, sticking to default for now)
+                    L.marker([lat, lng])
+                        .addTo(map)
+                        .bindPopup(`
+                            <div style="color: black;">
+                                <strong>${report.type}</strong><br>
+                                ${report.area}<br>
+                                <span style="color: ${markerColor}">${report.severity}</span>
+                            </div>
+                        `);
+                }
+            }
+        }
+    });
+
+    // Theme Colors
+    const colors = {
+        primary: '#ffc107',
+        danger: '#ef4444',
+        info: '#3b82f6',
+        success: '#10b981',
+        purple: '#8b5cf6',
+        text: '#e5e7eb'
+    };
+
+    // Severity Pie Chart
+    new Chart(document.getElementById('severityChart'), {
+        type: 'doughnut',
+        data: {
+            labels: severityData.map(d => d.accident_type),
+            datasets: [{
+                data: severityData.map(d => d.count),
+                backgroundColor: [colors.primary, colors.danger, colors.info],
+                borderWidth: 0,
+                hoverOffset: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'right', labels: { color: colors.text } }
+            }
+        }
+    });
+
+    // Area Bar Chart
+    new Chart(document.getElementById('areaChart'), {
+        type: 'bar',
+        data: {
+            labels: areaData.map(d => d.area),
+            datasets: [{
+                label: 'Accidents',
+                data: areaData.map(d => d.count),
+                backgroundColor: 'rgba(59, 130, 246, 0.6)',
+                borderColor: colors.info,
+                borderWidth: 1,
+                borderRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: colors.text } },
+                x: { grid: { display: false }, ticks: { color: colors.text } }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    // Cause Bar Chart
+    new Chart(document.getElementById('causeChart'), {
+        type: 'bar',
+        data: {
+            labels: causeData.map(d => d.emergency_type),
+            datasets: [{
+                label: 'Reports',
+                data: causeData.map(d => d.count),
+                backgroundColor: 'rgba(245, 158, 11, 0.6)',
+                borderColor: colors.primary,
+                borderWidth: 1,
+                borderRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: colors.text } },
+                x: { grid: { display: false }, ticks: { color: colors.text } }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+</script>
+{% endblock %}

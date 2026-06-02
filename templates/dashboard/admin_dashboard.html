@@ -1,0 +1,209 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container" style="padding-bottom: 50px;">
+
+    <div
+        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; background: rgba(255,193,7,0.05); padding: 30px; border-radius: 20px; border: 1px solid rgba(255,193,7,0.1);">
+        <div>
+            <h1 style="font-size: 2.5rem; color: #fff; font-weight: 800; margin-bottom: 5px;">
+                <i class="fa-solid fa-user-shield" style="color: var(--primary-color);"></i>
+                System Admin <span style="font-weight: 300; opacity: 0.6;">Dashboard</span>
+            </h1>
+            <p style="color: #aaa; font-size: 1.1rem;">Full system oversight and coordination</p>
+        </div>
+        <div style="display: flex; gap: 15px;">
+            <a href="{% url 'analytics_dashboard' %}" class="nav-btn login" style="padding: 15px 30px;">
+                <i class="fa-solid fa-chart-line"></i> View System Analytics
+            </a>
+        </div>
+    </div>
+
+    <!-- System KPI Row -->
+    <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 40px;">
+        <div class="glass-card"
+            style="padding: 30px; border-radius: 20px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); text-align: center;">
+            <i class="fa-solid fa-bullhorn"
+                style="font-size: 2rem; color: var(--primary-color); margin-bottom: 15px;"></i>
+            <h3 style="font-size: 2.5rem; color: #fff;">{{ total }}</h3>
+            <p style="color: #888; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px;">Live Reports</p>
+        </div>
+        <div class="glass-card"
+            style="padding: 30px; border-radius: 20px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); text-align: center;">
+            <i class="fa-solid fa-skull" style="font-size: 2rem; color: #ef4444; margin-bottom: 15px;"></i>
+            <h3 style="font-size: 2.5rem; color: #ef4444;">{{ deaths }}</h3>
+            <p style="color: #888; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px;">Casualties</p>
+        </div>
+        <div class="glass-card"
+            style="padding: 30px; border-radius: 20px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); text-align: center;">
+            <i class="fa-solid fa-users" style="font-size: 2rem; color: #3b82f6; margin-bottom: 15px;"></i>
+            <h3 style="font-size: 2.5rem; color: #3b82f6;">{{ reports.count }}</h3>
+            <p style="color: #888; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px;">Active Handlers
+            </p>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px;">
+        <!-- Global Incident List -->
+        <div>
+            <h3
+                style="color: #fff; margin-bottom: 25px; font-size: 1.5rem; display: flex; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-list-check" style="color: var(--primary-color);"></i>
+                Global Incident Stream
+            </h3>
+
+            <div style="display: grid; gap: 15px;">
+                {% for report in reports %}
+                <div
+                    style="background: rgba(20,20,20,0.85); padding: 25px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 15px;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+                        <div style="display: flex; gap: 20px; align-items: center;">
+                            <div
+                                style="width: 50px; height: 50px; border-radius: 12px; background: rgba(239, 68, 68, 0.1); display: flex; align-items: center; justify-content: center; color: #ef4444; font-size: 1.5rem;">
+                                {% if report.emergency_type == 'Road Accident' %}
+                                <i class="fa-solid fa-car-burst"></i>
+                                {% else %}
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <h4 style="color: #fff; margin-bottom: 4px; font-size: 1.1rem;">{{ report.emergency_type
+                                    }} at {{ report.area }}</h4>
+                                <p style="color: #666; font-size: 0.85rem;">
+                                    Reporter: {{ report.user.username }} | {{ report.created_at|timesince }} ago
+                                </p>
+                            </div>
+                        </div>
+                        <span
+                            style="background: rgba(255,193,7,0.1); color: var(--primary-color); padding: 5px 15px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;">
+                            {{ report.status }}
+                        </span>
+                    </div>
+
+                    <!-- Quick Actions for Admin -->
+                    <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
+                        <a href="{% url 'accept_report' report.id %}"
+                            style="background: rgba(59, 130, 246, 0.1); color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.2); padding: 8px 15px; border-radius: 8px; text-decoration: none; font-size: 0.8rem; transition: 0.3s;"
+                            onmouseover="this.style.background='rgba(59, 130, 246, 0.2)'"
+                            onmouseout="this.style.background='rgba(59, 130, 246, 0.1)'">
+                            <i class="fa-solid fa-check"></i> Accept
+                        </a>
+                        <a href="{% url 'reject_report' report.id %}"
+                            style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); padding: 8px 15px; border-radius: 8px; text-decoration: none; font-size: 0.8rem; transition: 0.3s;"
+                            onmouseover="this.style.background='rgba(239, 68, 68, 0.2)'"
+                            onmouseout="this.style.background='rgba(239, 68, 68, 0.1)'">
+                            <i class="fa-solid fa-xmark"></i> Reject
+                        </a>
+                        <a href="{% url 'resolve_report' report.id %}"
+                            style="background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2); padding: 8px 15px; border-radius: 8px; text-decoration: none; font-size: 0.8rem; transition: 0.3s;"
+                            onmouseover="this.style.background='rgba(16, 185, 129, 0.2)'"
+                            onmouseout="this.style.background='rgba(16, 185, 129, 0.1)'">
+                            <i class="fa-solid fa-circle-check"></i> Resolve
+                        </a>
+                        <a href="{% url 'delete_report' report.id %}"
+                            onclick="return confirm('ADMIN: Delete this incident permanently?')"
+                            style="background: rgba(255, 255, 255, 0.05); color: #888; border: 1px solid rgba(255, 255, 255, 0.1); padding: 8px 15px; border-radius: 8px; text-decoration: none; font-size: 0.8rem; transition: 0.3s;"
+                            onmouseover="this.style.color='#fff'; this.style.borderColor='#fff'"
+                            onmouseout="this.style.color='#888'; this.style.borderColor='rgba(255, 255, 255, 0.1)'">
+                            <i class="fa-solid fa-trash-can"></i> Delete
+                        </a>
+                    </div>
+
+                    <!-- Responders Section -->
+                    <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 12px; margin-bottom: 20px;">
+                        <h5
+                            style="color: #aaa; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">
+                            Active Responders</h5>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            {% for response in report.responses.all %}
+                            {% if response.status == 'Accepted' %}
+                            <div
+                                style="background: rgba(16, 185, 129, 0.1); color: #10b981; padding: 8px 15px; border-radius: 8px; font-size: 0.85rem; border: 1px solid rgba(16, 185, 129, 0.2); display: flex; align-items: center; gap: 8px;">
+                                <i class="fa-solid fa-check-circle"></i>
+                                <span>
+                                    <strong>{{ response.responder_role|title }}:</strong>
+                                    {% if response.responder.profile.organization_name %}
+                                    {{ response.responder.profile.organization_name }}
+                                    {% elif response.responder.profile.vehicle_number %}
+                                    {{ response.responder.profile.vehicle_number }}
+                                    {% else %}
+                                    {{ response.responder.username }}
+                                    {% endif %}
+                                </span>
+                            </div>
+                            {% endif %}
+                            {% empty %}
+                            <span style="color: #555; font-size: 0.8rem; font-style: italic;">No agencies have accepted
+                                yet.</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Manual Allocation -->
+                    <form action="{% url 'admin_allocate' report.id %}" method="POST" style="display: flex; gap: 10px;">
+                        {% csrf_token %}
+                        <select name="responder_role"
+                            style="flex: 1; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #fff; padding: 8px 12px; font-size: 0.85rem;">
+                            <option value="" style="background: #1a1a1a; color: #fff;">Manual Allocation (System
+                                Admin)...</option>
+                            <option value="hospital_admin" style="background: #1a1a1a; color: #fff;">Hospital Admin
+                            </option>
+                            <option value="police_admin" style="background: #1a1a1a; color: #fff;">Police Admin</option>
+                            <option value="fire_force_admin" style="background: #1a1a1a; color: #fff;">Fire Force Admin
+                            </option>
+                            <option value="traffic_police" style="background: #1a1a1a; color: #fff;">Traffic Police
+                            </option>
+                        </select>
+                        <button type="submit"
+                            style="background: var(--primary-color); color: #000; border: none; padding: 8px 15px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer;">
+                            Allocate
+                        </button>
+                    </form>
+                </div>
+                {% empty %}
+                <div
+                    style="text-align: center; padding: 50px; background: rgba(255,255,255,0.02); border-radius: 20px; color: #555;">
+                    <p>No active incidents found.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Quick Admin Links -->
+        <div>
+            <h3 style="color: #fff; margin-bottom: 25px; font-size: 1.5rem;">System Management</h3>
+
+            <div style="display: grid; gap: 15px;">
+                <a href="{% url 'admin_user_management' %}"
+                    style="display: block; background: #222; padding: 20px; border-radius: 15px; text-decoration: none; border: 1px solid #333; transition: 0.3s;"
+                    onmouseover="this.style.background='#2a2a2a'" onmouseout="this.style.background='#222'">
+                    <i class="fa-solid fa-users-gear" style="color: var(--primary-color); margin-right: 15px;"></i>
+                    <span style="color: #fff; font-weight: 500;">User Management</span>
+                </a>
+                <a href="/admin/"
+                    style="display: block; background: #222; padding: 20px; border-radius: 15px; text-decoration: none; border: 1px solid #333; transition: 0.3s;"
+                    onmouseover="this.style.background='#2a2a2a'" onmouseout="this.style.background='#222'">
+                    <i class="fa-solid fa-gears" style="color: #ccc; margin-right: 15px;"></i>
+                    <span style="color: #fff; font-weight: 500;">Django Administration</span>
+                </a>
+                <a href="{% url 'analytics_dashboard' %}"
+                    style="display: block; background: #222; padding: 20px; border-radius: 15px; text-decoration: none; border: 1px solid #333; transition: 0.3s;"
+                    onmouseover="this.style.background='#2a2a2a'" onmouseout="this.style.background='#222'">
+                    <i class="fa-solid fa-chart-simple" style="color: #3b82f6; margin-right: 15px;"></i>
+                    <span style="color: #fff; font-weight: 500;">Data Insights</span>
+                </a>
+                <a href="{% url 'profile' %}"
+                    style="display: block; background: #222; padding: 20px; border-radius: 15px; text-decoration: none; border: 1px solid #333; transition: 0.3s;"
+                    onmouseover="this.style.background='#2a2a2a'" onmouseout="this.style.background='#222'">
+                    <i class="fa-solid fa-user-gear" style="color: #10b981; margin-right: 15px;"></i>
+                    <span style="color: #fff; font-weight: 500;">Update Profile</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

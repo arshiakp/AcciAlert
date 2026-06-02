@@ -1,0 +1,83 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+<!-- HERO SECTION -->
+<div class="hero">
+    <div style="text-align: center; margin-bottom: 50px;">
+        <h1 style="font-size: 3.5rem; color: #fff; font-weight: 800; margin-bottom: 20px;">Safety begins with <span
+                style="color: var(--primary-color);">Action</span></h1>
+        <p style="color: #aaa; font-size: 1.2rem; max-width: 700px; margin: 0 auto;">Join India's most advanced
+            real-time accident response network. Choose your path below.</p>
+    </div>
+
+    <div class="hero-content" style="display: flex; gap: 30px; justify-content: center; flex-wrap: wrap;">
+        <!-- Citizen Path -->
+        <a href="{% url 'register' %}?role=general_user" style="text-decoration:none; flex: 1; max-width: 400px;">
+            <div class="main-card"
+                style="background: rgba(255,255,255,0.05); text-align: left; padding: 40px; border-radius: 25px; border: 1px solid rgba(255,255,255,0.1); height: 100%;">
+                <i class="fa-solid fa-user-shield"
+                    style="font-size: 3rem; color: var(--primary-color); margin-bottom: 20px;"></i>
+                <h3 style="font-size: 1.8rem; color: #fff; margin-bottom: 10px;">Citizen Account</h3>
+                <p style="color: #888; margin-bottom: 25px;">Become a responsible citizen. Report accidents instantly
+                    and help save lives with verified data.</p>
+                <span style="color: var(--primary-color); font-weight: 700;">Join as Citizen <i
+                        class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </a>
+
+        <!-- Responder Path -->
+        <a href="{% url 'register' %}?role=responder" style="text-decoration:none; flex: 1; max-width: 400px;">
+            <div class="main-card"
+                style="background: rgba(255,193,7,0.05); text-align: left; padding: 40px; border-radius: 25px; border: 1px solid rgba(255,193,7,0.2); height: 100%;">
+                <i class="fa-solid fa-hand-holding-medical"
+                    style="font-size: 3rem; color: var(--primary-color); margin-bottom: 20px;"></i>
+                <h3 style="font-size: 1.8rem; color: #fff; margin-bottom: 10px;">Authority Account</h3>
+                <p style="color: #888; margin-bottom: 25px;">For Police, Hospitals, and Fire Force. Manage emergency
+                    responses and coordinate with the network.</p>
+                <span style="color: var(--primary-color); font-weight: 700;">Professional Signup <i
+                        class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </a>
+    </div>
+
+    <!-- Quick Actions for Authenticated Users -->
+    <div style="display: flex; justify-content: center; gap: 20px; margin-top: 60px;">
+        <a href="{% url 'report_traffic' %}" style="text-decoration:none;">
+            <div
+                style="background: rgba(255,255,255,0.02); padding: 15px 30px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.05); color: #fff;">
+                <i class="fa-solid fa-car-burst"></i> Traffic Accident
+            </div>
+        </a>
+        <a href="{% url 'report_emergency' %}" style="text-decoration:none;">
+            <div
+                style="background: rgba(255,255,255,0.02); padding: 15px 30px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.05); color: #fff;">
+                <i class="fa-solid fa-triangle-exclamation"></i> Heavy Emergency
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- FEATURES SECTION -->
+<div class="container">
+    <div class="features">
+
+        <div class="feature-box">
+            <h4>GPS Location Tracking</h4>
+            <p>Auto detect location</p>
+        </div>
+
+        <div class="feature-box">
+            <h4>Photo & Video Upload</h4>
+            <p>Upload live evidence</p>
+        </div>
+
+        <div class="feature-box">
+            <h4>Instant Alerts</h4>
+            <p>Notify authorities instantly</p>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

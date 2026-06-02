@@ -1,0 +1,49 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="notifications-container" style="max-width: 800px; margin: 2rem auto;">
+    <h2 style="margin-bottom: 2rem; color: var(--primary-color);"> <i class="fa-solid fa-bell"></i> Notifications</h2>
+
+    {% if notes %}
+    <div class="notification-list" style="display: grid; gap: 1rem;">
+        {% for note in notes %}
+        <div class="notification-card" style="
+                background: rgba(255, 255, 255, 0.05);
+                backdrop-filter: blur(10px);
+                padding: 1.5rem;
+                border-radius: 12px;
+                border-left: 6px solid {% if note.priority == 'high' %}#ef4444{% elif note.is_read %}#4b5563{% else %}var(--primary-color){% endif %};
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                transition: transform 0.2s;
+                {% if note.priority == 'high' %}box-shadow: 0 0 15px rgba(239, 68, 68, 0.3);{% endif %}
+            ">
+            <div class="note-content">
+                {% if note.priority == 'high' %}
+                <strong style="color: #ef4444; display: block; margin-bottom: 5px;">
+                    <i class="fa-solid fa-radiation"></i> HIGH PRIORITY
+                </strong>
+                {% endif %}
+                <p style="font-size: 1.1rem; margin-bottom: 0.5rem; color: white;">{{ note.message }}</p>
+                <span style="font-size: 0.85rem; color: #9ca3af;">{{ note.created_at|date:"M d, Y H:i" }}</span>
+            </div>
+            {% if not note.is_read %}
+            <span class="badge"
+                style="background: {% if note.priority == 'high' %}#ef4444{% else %}var(--primary-color){% endif %}; color: {% if note.priority == 'high' %}white{% else %}black{% endif %}; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; font-weight: bold;">
+                {% if note.priority == 'high' %}ALERT{% else %}NEW{% endif %}
+            </span>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"
+        style="text-align: center; padding: 4rem; color: #6b7280; background: rgba(255,255,255,0.05); border-radius: 12px; margin-top: 2rem;">
+        <i class="fa-regular fa-bell-slash" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+        <p>No notifications yet.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
